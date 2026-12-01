@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    working_dir: /app
+    volumes:
+      - .:/app
+      - app_vendor:/app/vendor
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: development
+      APP_URL: http://localhost:8080
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: canalescuta
+      DB_USER: canalescuta
+      DB_PASSWORD: canalescuta
+      PROTOCOL_PEPPER: desenvolvimento-troque-em-producao-por-uma-chave-secreta
+      IDENTIFICATION_KEY: desenvolvimento-troque-em-producao
+    command: php -S 0.0.0.0:8080 -t public public/router.php
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: canalescuta
+      POSTGRES_USER: canalescuta
+      POSTGRES_PASSWORD: canalescuta
+    ports:
+      - "5432:5432"
+    volumes:
+      - canalescuta_pg:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  canalescuta_pg:
+  app_vendor:
